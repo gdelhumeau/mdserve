@@ -8,6 +8,8 @@ Styles, scripts and Mermaid are embedded in the binary: just run it.
 > JavaScript, the styles and the documentation (2026), at the request of Guillaume
 > Delhumeau.
 
+![mdserve showing a folder of notes: file list, rendered page and table of contents](docs/screenshot.png)
+
 ## Installation
 
 Requires [Go](https://go.dev/) 1.25.3 or later.

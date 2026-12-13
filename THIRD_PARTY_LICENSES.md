@@ -1,4 +1,4 @@
-# Licences des composants embarqués
+# Licenses of embedded components
 
 ## Mermaid 11.4.1 (static/mermaid.min.js)
 

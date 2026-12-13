@@ -1,16 +1,18 @@
 # mdserve
 
-Un petit serveur web local qui affiche joliment les fichiers Markdown d'un dossier.
-Les styles, les scripts et Mermaid sont embarqués dans le binaire : il suffit de le lancer.
+A small local web server that renders the Markdown files of a folder nicely.
+Styles, scripts and Mermaid are embedded in the binary: just run it.
+
+The interface and command-line messages are in French.
 
 > [!IMPORTANT]
-> **Ce projet a été écrit par un LLM** (grand modèle de langage) : le code Go, le
-> JavaScript, les styles et la documentation (2026), à la demande de Guillaume
+> **This project was written by an LLM** (large language model): the Go code, the
+> JavaScript, the styles and the documentation (2026), at the request of Guillaume
 > Delhumeau.
 
 ## Installation
 
-Il faut [Go](https://go.dev/) 1.25.3 ou plus récent.
+Requires [Go](https://go.dev/) 1.25.3 or later.
 
 ```bash
 git clone https://github.com/gdelhumeau/mdserve.git
@@ -18,38 +20,38 @@ cd mdserve
 go build
 ```
 
-## Utilisation
+## Usage
 
 ```bash
-./mdserve                      # le dossier courant
-./mdserve ~/notes              # un autre dossier
-./mdserve -port 9000 ~/notes   # un autre port
-./mdserve -open=false          # sans ouvrir le navigateur
+./mdserve                      # the current folder
+./mdserve ~/notes              # another folder
+./mdserve -port 9000 ~/notes   # another port
+./mdserve -open=false          # do not open the browser
 ```
 
-Le serveur écoute sur `http://127.0.0.1:8765/`, et prend le port libre suivant si celui-ci est occupé.
-`Ctrl+C` l'arrête.
+The server listens on `http://127.0.0.1:8765/`, or on the next free port if that one is taken.
+Stop it with `Ctrl+C`.
 
-## Fonctions
+## Features
 
-- Liste des fichiers `.md` et `.markdown`, sous-dossiers compris, avec un filtre (raccourci `/`)
-- Sommaire de la page à partir de trois titres
-- Markdown façon GitHub (tableaux, cases à cocher…) et notes de bas de page
-- Encadrés façon Obsidian / GitHub (`> [!info] Titre`)
-- Diagrammes [Mermaid](https://mermaid.js.org/)
-- Rechargement automatique quand un fichier change
-- Thème clair ou sombre selon le système, mise en page adaptée au mobile
+- List of `.md` and `.markdown` files, subfolders included, with a filter (`/` shortcut)
+- Table of contents for pages with three headings or more
+- GitHub Flavored Markdown (tables, task lists…) and footnotes
+- Obsidian / GitHub style callouts (`> [!info] Title`)
+- [Mermaid](https://mermaid.js.org/) diagrams
+- Automatic reload when a file changes
+- Light or dark theme following the system, mobile-friendly layout
 
-## Limites et sécurité
+## Limits and security
 
-- Le serveur n'écoute que sur la machine locale et n'a pas d'authentification.
-- Le HTML contenu dans les fichiers Markdown est interprété tel quel, scripts compris :
-  ne l'utilisez que sur des fichiers de confiance.
-- Les fichiers et dossiers cachés ne sont pas servis. Les dossiers `node_modules` et `Library`
-  n'apparaissent pas dans la liste.
-- L'exploration s'arrête à une profondeur limitée de sous-dossiers et à 5 000 fichiers.
+- The server only listens on the local machine and has no authentication.
+- HTML inside Markdown files is rendered as is, scripts included: only use it on files
+  you trust.
+- Hidden files and folders are not served. `node_modules` and `Library` folders are left
+  out of the list.
+- The scan stops at a limited subfolder depth and at 5,000 files.
 
-## Licence
+## License
 
-[MIT](LICENSE). Le fichier `static/mermaid.min.js` est [Mermaid](https://github.com/mermaid-js/mermaid)
-11.4.1, sous sa propre [licence MIT](THIRD_PARTY_LICENSES.md).
+[MIT](LICENSE). `static/mermaid.min.js` is [Mermaid](https://github.com/mermaid-js/mermaid)
+11.4.1, under its own [MIT license](THIRD_PARTY_LICENSES.md).

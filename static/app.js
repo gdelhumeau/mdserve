@@ -4,7 +4,7 @@
   const body = document.body;
   const scrollKey = 'mdserve-scroll:' + location.pathname;
 
-  /* ---------------------------------------------------------- menu mobile */
+  /* ---------------------------------------------------------- mobile menu */
 
   const menuBtn = document.querySelector('.menu-btn');
   const setNav = (open) => {
@@ -17,7 +17,7 @@
     if (e.key === 'Escape') setNav(false);
   });
 
-  /* ---------------------------------------------------------- filtre */
+  /* ---------------------------------------------------------- filter */
 
   const filter = document.getElementById('filter');
   const noMatch = document.querySelector('.no-match');
@@ -44,7 +44,7 @@
     }
   });
 
-  // Raccourci « / » pour filtrer
+  // "/" shortcut to filter
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== filter && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
@@ -55,7 +55,7 @@
 
   document.querySelector('.file-list a.active')?.scrollIntoView({ block: 'nearest' });
 
-  /* ---------------------------------------------------------- sommaire + ancres */
+  /* ---------------------------------------------------------- table of contents + anchors */
 
   const article = document.querySelector('article.markdown');
   const toc = document.getElementById('toc');
@@ -101,12 +101,12 @@
       a.className = 'anchor';
       a.href = '#' + h.id;
       a.textContent = '#';
-      a.setAttribute('aria-label', 'Lien vers cette section');
+      a.setAttribute('aria-label', 'Link to this section');
       h.prepend(a);
     });
   }
 
-  /* ---------------------------------------------------------- position de lecture */
+  /* ---------------------------------------------------------- reading position */
 
   let savedY = null;
   try {
@@ -118,7 +118,7 @@
   };
   restoreScroll();
 
-  /* ---------------------------------------------------------- diagrammes Mermaid */
+  /* ---------------------------------------------------------- Mermaid diagrams */
 
   if (window.mermaid) {
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -130,11 +130,11 @@
     });
     mermaid
       .run({ querySelector: 'pre.mermaid' })
-      .catch((err) => console.error('Mermaid :', err))
+      .catch((err) => console.error('Mermaid:', err))
       .finally(restoreScroll);
   }
 
-  /* ---------------------------------------------------------- rechargement automatique */
+  /* ---------------------------------------------------------- automatic reload */
 
   let stamp = body.dataset.stamp;
   const poll = async () => {

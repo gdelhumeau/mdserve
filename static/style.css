@@ -1,4 +1,4 @@
-/* mdserve — thème de lecture */
+/* mdserve — reading theme */
 
 :root {
   --bg: #fbfaf7;
@@ -52,7 +52,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ------------------------------------------------------------ mise en page */
+/* ------------------------------------------------------------ layout */
 
 .layout {
   display: grid;
@@ -66,7 +66,7 @@ body.has-toc .layout {
 
 .topbar, .scrim { display: none; }
 
-/* ------------------------------------------------------------ barre latérale */
+/* ------------------------------------------------------------ sidebar */
 
 .sidebar {
   position: sticky;
@@ -154,7 +154,7 @@ body.has-toc .layout {
   margin: 0;
 }
 
-/* ------------------------------------------------------------ contenu */
+/* ------------------------------------------------------------ content */
 
 .content {
   min-width: 0;
@@ -182,7 +182,7 @@ body.has-toc .layout {
 .empty-icon { font-size: 48px; margin-bottom: 12px; }
 .empty h1 { color: var(--text); font-size: 24px; margin: 0 0 8px; }
 
-/* ------------------------------------------------------------ typographie */
+/* ------------------------------------------------------------ typography */
 
 article.markdown {
   font-family: var(--font-text);
@@ -233,7 +233,7 @@ article.markdown {
 
 .markdown img { max-width: 100%; height: auto; border-radius: 8px; }
 
-/* Image seule dans son paragraphe = figure centrée ; un paragraphe en italique juste après = légende */
+/* An image alone in its paragraph = centered figure; an italic paragraph right after = caption */
 .markdown p:has(> img:only-child) { margin: 2em 0 0.6em; text-align: center; }
 .markdown p:has(> img:only-child) img { max-height: 560px; width: auto; }
 .markdown p:has(> img:only-child) + p:has(> em:only-child) {
@@ -243,7 +243,7 @@ article.markdown {
   margin-bottom: 2em;
 }
 
-/* Lien d'ancre « # » au survol des titres */
+/* "#" anchor link shown when hovering headings */
 .markdown .anchor {
   position: absolute;
   left: -1.1em;
@@ -256,7 +256,7 @@ article.markdown {
 }
 .markdown h2:hover .anchor, .markdown h3:hover .anchor, .markdown .anchor:focus { opacity: 1; }
 
-/* ------------------------------------------------------------ citations & encadrés */
+/* ------------------------------------------------------------ quotes & callouts */
 
 .markdown blockquote {
   margin: 1.6em 0;
@@ -297,7 +297,7 @@ article.markdown {
   .markdown blockquote.callout { background: color-mix(in srgb, var(--c) 11%, var(--bg)); }
 }
 
-/* ------------------------------------------------------------ tableaux */
+/* ------------------------------------------------------------ tables */
 
 .markdown .table-wrap {
   overflow-x: auto;
@@ -333,7 +333,7 @@ article.markdown {
 
 .markdown blockquote .table-wrap { margin: 0.8em 0; }
 
-/* ------------------------------------------------------------ code & diagrammes */
+/* ------------------------------------------------------------ code & diagrams */
 
 .markdown code {
   font-family: var(--font-mono);
@@ -365,10 +365,10 @@ article.markdown {
 .markdown pre.mermaid:not([data-processed]) { color: transparent; min-height: 120px; }
 .markdown pre.mermaid svg { max-width: 100%; height: auto; }
 
-/* Notes de bas de page */
+/* Footnotes */
 .markdown .footnotes { font-size: 0.85em; color: var(--muted); }
 
-/* ------------------------------------------------------------ sommaire */
+/* ------------------------------------------------------------ table of contents */
 
 .toc {
   position: sticky;
@@ -485,7 +485,7 @@ article.markdown {
   .markdown .anchor { display: none; }
 }
 
-/* ------------------------------------------------------------ impression */
+/* ------------------------------------------------------------ print */
 
 @media print {
   .sidebar, .toc, .topbar, .scrim, .doc-meta { display: none !important; }

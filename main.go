@@ -1,6 +1,6 @@
-// mdserve — petit serveur web local qui affiche joliment les fichiers
-// Markdown d'un dossier. Tout (styles, scripts, Mermaid) est embarqué dans
-// le binaire : il suffit de le lancer.
+// mdserve is a small local web server that renders the Markdown files of a
+// folder nicely. Everything (styles, scripts, Mermaid) is embedded in the
+// binary: just run it.
 package main
 
 import (
@@ -43,11 +43,11 @@ var staticFS embed.FS
 var pageHTML string
 
 const (
-	maxDepth = 6    // profondeur maximale de sous-dossiers explorés
-	maxFiles = 5000 // garde-fou si on lance mdserve dans un très gros dossier
+	maxDepth = 6    // maximum subfolder depth scanned
+	maxFiles = 5000 // safety net when mdserve is run in a huge folder
 )
 
-// Dossiers jamais explorés (en plus des dossiers cachés « .xxx »).
+// Folders never scanned (on top of hidden ".xxx" folders).
 var skipDirs = map[string]bool{"node_modules": true, "Library": true}
 
 type server struct {
@@ -59,9 +59,9 @@ type server struct {
 }
 
 type mdFile struct {
-	Rel     string // chemin relatif, séparé par « / »
-	Dir     string // dossier relatif, "" pour la racine
-	Name    string // nom affiché (sans extension)
+	Rel     string // relative path, "/" separated
+	Dir     string // relative folder, "" for the root
+	Name    string // display name (without extension)
 	ModTime time.Time
 	Size    int64
 }
@@ -84,12 +84,12 @@ type pageData struct {
 }
 
 func main() {
-	port := flag.Int("port", 8765, "port d'écoute (le suivant libre est utilisé s'il est occupé)")
-	openBrowserFlag := flag.Bool("open", true, "ouvrir le navigateur au démarrage")
+	port := flag.Int("port", 8765, "port to listen on (the next free one is used if it is taken)")
+	openBrowserFlag := flag.Bool("open", true, "open the browser on startup")
 	flag.Usage = func() {
-		fmt.Fprint(os.Stderr, "Usage : mdserve [options] [dossier]\n\n"+
-			"Affiche joliment les fichiers Markdown d'un dossier\n"+
-			"(par défaut : le dossier courant).\n\nOptions :\n")
+		fmt.Fprint(os.Stderr, "Usage: mdserve [options] [folder]\n\n"+
+			"Renders the Markdown files of a folder nicely\n"+
+			"(default: the current folder).\n\nOptions:\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -103,7 +103,7 @@ func main() {
 		log.Fatal(err)
 	}
 	if st, err := os.Stat(abs); err != nil || !st.IsDir() {
-		log.Fatalf("« %s » n'est pas un dossier lisible", abs)
+		log.Fatalf("\"%s\" is not a readable folder", abs)
 	}
 	root, err := os.OpenRoot(abs)
 	if err != nil {
@@ -117,7 +117,7 @@ func main() {
 		md: goldmark.New(
 			goldmark.WithExtensions(extension.GFM, extension.Footnote),
 			goldmark.WithParserOptions(parser.WithAutoHeadingID()),
-			// Un simple retour à la ligne est conservé, comme dans Obsidian.
+			// A single line break is kept, as in Obsidian.
 			goldmark.WithRendererOptions(html.WithUnsafe(), html.WithHardWraps()),
 		),
 		page: template.Must(template.New("page").Parse(pageHTML)),
@@ -141,10 +141,10 @@ func main() {
 
 	ln, err := listen(*port)
 	if err != nil {
-		log.Fatalf("impossible d'ouvrir un port à partir de %d : %v", *port, err)
+		log.Fatalf("cannot open a port starting from %d: %v", *port, err)
 	}
 	addr := fmt.Sprintf("http://127.0.0.1:%d/", ln.Addr().(*net.TCPAddr).Port)
-	fmt.Printf("\n  📖 mdserve\n\n  Dossier : %s\n  Adresse : %s\n\n  Ctrl+C pour arrêter.\n\n", abs, addr)
+	fmt.Printf("\n  📖 mdserve\n\n  Folder:  %s\n  Address: %s\n\n  Ctrl+C to stop.\n\n", abs, addr)
 
 	if *openBrowserFlag {
 		go openBrowser(addr)
@@ -187,7 +187,7 @@ func (s *server) handleView(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// os.Root interdit de sortir du dossier servi (« .. », liens symboliques…).
+	// os.Root prevents escaping the served folder ("..", symlinks…).
 	f, err := s.root.Open(filepath.FromSlash(rel))
 	if err != nil {
 		http.NotFound(w, r)
@@ -200,7 +200,7 @@ func (s *server) handleView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Images et autres fichiers référencés par le Markdown.
+	// Images and other files referenced by the Markdown.
 	if !isMarkdown(rel) {
 		http.ServeContent(w, r, info.Name(), info.ModTime(), f)
 		return
@@ -222,7 +222,7 @@ func (s *server) handleView(w http.ResponseWriter, r *http.Request) {
 		Site:       s.name,
 		Title:      name,
 		Path:       rel,
-		Modified:   frenchDate(info.ModTime()),
+		Modified:   formatDate(info.ModTime()),
 		Stamp:      stamp(files),
 		Groups:     groupFiles(files, rel),
 		Content:    template.HTML(content),
@@ -245,19 +245,19 @@ func (s *server) render(w http.ResponseWriter, d pageData) {
 
 var (
 	mermaidRe = regexp.MustCompile(`(?s)<pre><code class="language-mermaid">(.*?)</code></pre>`)
-	// Encadrés façon Obsidian / GitHub : « > [!info] Titre »
+	// Obsidian / GitHub style callouts: "> [!info] Title"
 	calloutRe = regexp.MustCompile(`<blockquote>\s*<p>\[!([A-Za-z]+)\][+-]?[ \t]*([^\n]*?)(?:<br\s*/?>)?(</p>|\n)`)
 )
 
 var calloutTitles = map[string]string{
-	"note": "Note", "info": "Info", "tip": "Astuce", "hint": "Astuce",
-	"summary": "Résumé", "abstract": "Résumé", "tldr": "En bref",
-	"important": "Important", "warning": "Attention", "caution": "Attention",
-	"attention": "Attention", "danger": "Danger", "error": "Erreur",
+	"note": "Note", "info": "Info", "tip": "Tip", "hint": "Tip",
+	"summary": "Summary", "abstract": "Summary", "tldr": "TL;DR",
+	"important": "Important", "warning": "Warning", "caution": "Caution",
+	"attention": "Attention", "danger": "Danger", "error": "Error",
 	"question": "Question", "faq": "Question", "help": "Question",
-	"example": "Exemple", "quote": "Citation", "cite": "Citation",
-	"success": "Succès", "check": "Succès", "done": "Succès",
-	"failure": "Échec", "fail": "Échec", "bug": "Bug", "todo": "À faire",
+	"example": "Example", "quote": "Quote", "cite": "Quote",
+	"success": "Success", "check": "Success", "done": "Success",
+	"failure": "Failure", "fail": "Failure", "bug": "Bug", "todo": "To do",
 }
 
 func (s *server) convert(src []byte) (string, bool, error) {
@@ -281,20 +281,20 @@ func (s *server) convert(src []byte) (string, bool, error) {
 			}
 		}
 		res := fmt.Sprintf(`<blockquote class="callout" data-callout="%s"><div class="callout-title">%s</div>`, kind, title)
-		if sm[3] == "\n" { // le texte continue dans le même paragraphe
+		if sm[3] == "\n" { // the text continues in the same paragraph
 			res += "<p>"
 		}
 		return res
 	})
 
-	// Tableaux défilables horizontalement sur petit écran.
+	// Horizontally scrollable tables on small screens.
 	out = strings.ReplaceAll(out, "<table>", `<div class="table-wrap"><table>`)
 	out = strings.ReplaceAll(out, "</table>", "</table></div>")
 	return out, hasMermaid, nil
 }
 
-// headingIDs génère des ancres lisibles qui gardent les accents
-// (« Les saisons en médecine » → « les-saisons-en-médecine »).
+// headingIDs generates readable anchors that keep accented letters
+// ("Café crème" → "café-crème").
 type headingIDs struct{ seen map[string]bool }
 
 func (h *headingIDs) Generate(value []byte, _ ast.NodeKind) []byte {
@@ -325,7 +325,7 @@ func (h *headingIDs) Generate(value []byte, _ ast.NodeKind) []byte {
 
 func (h *headingIDs) Put(value []byte) { h.seen[string(value)] = true }
 
-// ---------------------------------------------------------------- fichiers
+// ---------------------------------------------------------------- files
 
 func (s *server) scan() []mdFile {
 	var files []mdFile
@@ -403,8 +403,8 @@ func groupFiles(files []mdFile, active string) []navGroup {
 	return groups
 }
 
-// stamp résume l'état du dossier : il change dès qu'un fichier Markdown est
-// ajouté, supprimé ou modifié (sert au rechargement automatique).
+// stamp summarizes the folder state: it changes as soon as a Markdown file is
+// added, removed or modified (used for automatic reload).
 func stamp(files []mdFile) string {
 	h := fnv.New64a()
 	for _, f := range files {
@@ -429,11 +429,11 @@ func isMarkdown(name string) bool {
 	return false
 }
 
-func frenchDate(t time.Time) string {
-	return fmt.Sprintf("%02d/%02d/%d à %02dh%02d", t.Day(), t.Month(), t.Year(), t.Hour(), t.Minute())
+func formatDate(t time.Time) string {
+	return t.Format("2 Jan 2006 at 15:04")
 }
 
-// naturalLess trie « 2 - … » avant « 10 - … ».
+// naturalLess sorts "2 - …" before "10 - …".
 func naturalLess(a, b string) bool {
 	a, b = strings.ToLower(a), strings.ToLower(b)
 	for a != "" && b != "" {
@@ -470,7 +470,7 @@ func leadingDigits(s string) (string, string) {
 	return s[:i], s[i:]
 }
 
-// ---------------------------------------------------------------- système
+// ---------------------------------------------------------------- system
 
 func listen(port int) (net.Listener, error) {
 	var lastErr error

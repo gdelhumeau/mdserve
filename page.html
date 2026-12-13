@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
 <body data-stamp="{{.Stamp}}">
 
 <header class="topbar">
-  <button class="menu-btn" type="button" aria-label="Afficher la liste des fichiers" aria-expanded="false" aria-controls="sidebar">
+  <button class="menu-btn" type="button" aria-label="Show the file list" aria-expanded="false" aria-controls="sidebar">
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
   </button>
   <span class="topbar-title">{{.Title}}</span>
@@ -18,10 +18,10 @@
 <div class="scrim" aria-hidden="true"></div>
 
 <div class="layout">
-  <nav class="sidebar" id="sidebar" aria-label="Fichiers">
+  <nav class="sidebar" id="sidebar" aria-label="Files">
     <div class="sidebar-head">
       <div class="brand"><span aria-hidden="true">📖</span> {{.Site}}</div>
-      <input type="search" id="filter" placeholder="Filtrer les fichiers…" autocomplete="off" spellcheck="false">
+      <input type="search" id="filter" placeholder="Filter files…" autocomplete="off" spellcheck="false">
     </div>
     <div class="file-list">
       {{range .Groups}}
@@ -34,7 +34,7 @@
         </ul>
       </div>
       {{end}}
-      <p class="no-match" hidden>Aucun fichier ne correspond.</p>
+      <p class="no-match" hidden>No matching file.</p>
     </div>
   </nav>
 
@@ -42,14 +42,14 @@
     {{if .Empty}}
     <div class="empty">
       <div class="empty-icon" aria-hidden="true">📭</div>
-      <h1>Aucun fichier Markdown</h1>
-      <p>Ajoutez des fichiers <code>.md</code> dans ce dossier : la page se mettra à jour toute seule.</p>
+      <h1>No Markdown file</h1>
+      <p>Add <code>.md</code> files to this folder: the page will update by itself.</p>
     </div>
     {{else}}
     <div class="doc-meta">
       <span class="doc-path">{{.Path}}</span>
       <span class="dot" aria-hidden="true">·</span>
-      <span>modifié le {{.Modified}}</span>
+      <span>modified {{.Modified}}</span>
     </div>
     <article class="markdown">
 {{.Content}}
@@ -57,8 +57,8 @@
     {{end}}
   </main>
 
-  <aside class="toc" id="toc" aria-label="Sur cette page" hidden>
-    <div class="toc-title">Sur cette page</div>
+  <aside class="toc" id="toc" aria-label="On this page" hidden>
+    <div class="toc-title">On this page</div>
     <ul></ul>
   </aside>
 </div>

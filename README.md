@@ -3,8 +3,6 @@
 A small local web server that renders the Markdown files of a folder nicely.
 Styles, scripts and Mermaid are embedded in the binary: just run it.
 
-The interface and command-line messages are in French.
-
 > [!IMPORTANT]
 > **This project was written by an LLM** (large language model): the Go code, the
 > JavaScript, the styles and the documentation (2026), at the request of Guillaume

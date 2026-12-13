@@ -3,6 +3,11 @@
 Un petit serveur web local qui affiche joliment les fichiers Markdown d'un dossier.
 Les styles, les scripts et Mermaid sont embarqués dans le binaire : il suffit de le lancer.
 
+> [!IMPORTANT]
+> **Ce projet a été écrit par un LLM** (grand modèle de langage) : le code Go, le
+> JavaScript, les styles et la documentation (2026), à la demande de Guillaume
+> Delhumeau.
+
 ## Installation
 
 Il faut [Go](https://go.dev/) 1.25.3 ou plus récent.

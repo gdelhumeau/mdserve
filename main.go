@@ -56,6 +56,7 @@ type server struct {
 	root *os.Root
 	md   goldmark.Markdown
 	page *template.Template
+	t    *messages
 }
 
 type mdFile struct {
@@ -80,19 +81,36 @@ type pageData struct {
 	Site, Title, Path, Modified, Stamp string
 	Groups                             []navGroup
 	Content                            template.HTML
+	T                                  *messages
 	HasMermaid, Empty                  bool
 }
 
 func main() {
-	port := flag.Int("port", 8765, "port to listen on (the next free one is used if it is taken)")
-	openBrowserFlag := flag.Bool("open", true, "open the browser on startup")
+	port := flag.Int("port", 8765, "")
+	openBrowserFlag := flag.Bool("open", true, "")
+	lang := flag.String("lang", "auto", "")
+	system := systemLang()
+	// The help texts are filled in when printed, once -lang has been read.
 	flag.Usage = func() {
-		fmt.Fprint(os.Stderr, "Usage: mdserve [options] [folder]\n\n"+
-			"Renders the Markdown files of a folder nicely\n"+
-			"(default: the current folder).\n\nOptions:\n")
+		t := languages[*lang]
+		if t == nil {
+			t = languages[system]
+		}
+		flag.Lookup("port").Usage = t.PortFlag
+		flag.Lookup("open").Usage = t.OpenFlag
+		flag.Lookup("lang").Usage = t.LangFlag
+		fmt.Fprint(os.Stderr, t.Usage)
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+
+	if *lang == "auto" {
+		*lang = system
+	}
+	t := languages[*lang]
+	if t == nil {
+		log.Fatalf(languages[system].BadLang, *lang)
+	}
 
 	dir := "."
 	if flag.NArg() > 0 {
@@ -103,7 +121,7 @@ func main() {
 		log.Fatal(err)
 	}
 	if st, err := os.Stat(abs); err != nil || !st.IsDir() {
-		log.Fatalf("\"%s\" is not a readable folder", abs)
+		log.Fatalf(t.BadFolder, abs)
 	}
 	root, err := os.OpenRoot(abs)
 	if err != nil {
@@ -111,6 +129,7 @@ func main() {
 	}
 
 	s := &server{
+		t:    t,
 		dir:  abs,
 		name: filepath.Base(abs),
 		root: root,
@@ -141,10 +160,10 @@ func main() {
 
 	ln, err := listen(*port)
 	if err != nil {
-		log.Fatalf("cannot open a port starting from %d: %v", *port, err)
+		log.Fatalf(t.NoPort, *port, err)
 	}
 	addr := fmt.Sprintf("http://127.0.0.1:%d/", ln.Addr().(*net.TCPAddr).Port)
-	fmt.Printf("\n  📖 mdserve\n\n  Folder:  %s\n  Address: %s\n\n  Ctrl+C to stop.\n\n", abs, addr)
+	fmt.Printf(t.BannerLines, abs, addr)
 
 	if *openBrowserFlag {
 		go openBrowser(addr)
@@ -222,7 +241,7 @@ func (s *server) handleView(w http.ResponseWriter, r *http.Request) {
 		Site:       s.name,
 		Title:      name,
 		Path:       rel,
-		Modified:   formatDate(info.ModTime()),
+		Modified:   info.ModTime().Format(s.t.DateLayout),
 		Stamp:      stamp(files),
 		Groups:     groupFiles(files, rel),
 		Content:    template.HTML(content),
@@ -231,6 +250,7 @@ func (s *server) handleView(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) render(w http.ResponseWriter, d pageData) {
+	d.T = s.t
 	var buf bytes.Buffer
 	if err := s.page.Execute(&buf, d); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -249,17 +269,6 @@ var (
 	calloutRe = regexp.MustCompile(`<blockquote>\s*<p>\[!([A-Za-z]+)\][+-]?[ \t]*([^\n]*?)(?:<br\s*/?>)?(</p>|\n)`)
 )
 
-var calloutTitles = map[string]string{
-	"note": "Note", "info": "Info", "tip": "Tip", "hint": "Tip",
-	"summary": "Summary", "abstract": "Summary", "tldr": "TL;DR",
-	"important": "Important", "warning": "Warning", "caution": "Caution",
-	"attention": "Attention", "danger": "Danger", "error": "Error",
-	"question": "Question", "faq": "Question", "help": "Question",
-	"example": "Example", "quote": "Quote", "cite": "Quote",
-	"success": "Success", "check": "Success", "done": "Success",
-	"failure": "Failure", "fail": "Failure", "bug": "Bug", "todo": "To do",
-}
-
 func (s *server) convert(src []byte) (string, bool, error) {
 	var buf bytes.Buffer
 	ctx := parser.NewContext(parser.WithIDs(&headingIDs{seen: map[string]bool{}}))
@@ -276,7 +285,7 @@ func (s *server) convert(src []byte) (string, bool, error) {
 		kind := strings.ToLower(sm[1])
 		title := strings.TrimSpace(sm[2])
 		if title == "" {
-			if title = calloutTitles[kind]; title == "" {
+			if title = s.t.Callouts[kind]; title == "" {
 				title = sm[1]
 			}
 		}
@@ -427,10 +436,6 @@ func isMarkdown(name string) bool {
 		return true
 	}
 	return false
-}
-
-func formatDate(t time.Time) string {
-	return t.Format("2 Jan 2006 at 15:04")
 }
 
 // naturalLess sorts "2 - …" before "10 - …".

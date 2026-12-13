@@ -27,10 +27,14 @@ go build
 ./mdserve ~/notes              # another folder
 ./mdserve -port 9000 ~/notes   # another port
 ./mdserve -open=false          # do not open the browser
+./mdserve -lang fr             # force the interface language (en, fr)
 ```
 
 The server listens on `http://127.0.0.1:8765/`, or on the next free port if that one is taken.
 Stop it with `Ctrl+C`.
+
+The interface is in French if your locale is French, in English otherwise. The locale is read
+from `LC_ALL`, `LC_MESSAGES` or `LANG`, or from the system settings on macOS if none is set.
 
 ## Features
 

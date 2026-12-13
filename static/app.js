@@ -101,7 +101,7 @@
       a.className = 'anchor';
       a.href = '#' + h.id;
       a.textContent = '#';
-      a.setAttribute('aria-label', 'Link to this section');
+      a.setAttribute('aria-label', body.dataset.anchorLabel);
       h.prepend(a);
     });
   }
